@@ -3,7 +3,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.mp4': 'video/mp4' };
 export function serve(root, port = 0) {
   const srv = http.createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
+    let p = decodeURIComponent(new URL('http://x' + req.url).pathname); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(root, path.normalize(p));
     if (!f.startsWith(root) || !fs.existsSync(f)) { res.writeHead(404).end(); return; }
     const size = fs.statSync(f).size, type = types[path.extname(f)] || 'application/octet-stream';

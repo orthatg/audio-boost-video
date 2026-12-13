@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio boost sync prototype</title>
+<meta name="claude:search" content="A test page that plays a 15-second generated clip of white flashes and beeps with a volume slider from 0 to 600 percent. A switch holds the picture back by the browser's reported audio output delay so each flash lines up with its beep, and a readout shows the delay, the gain and the measured flash-to-beep offset. Similar to an A/V sync test pattern.">
+<link rel="preconnect" href="https://fonts.gstatic.com"><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1f4b,#e8ecf7);--band:#0b1f4b;--acc:#e0115f;--panel:light-dark(#f2f4fa,#0e1a3a);--mute:light-dark(#4a5877,#9aa6c4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:20px 16px}
+h1{font:700 clamp(28px,5vw,44px)/1.05 "Red Hat Display",system-ui,sans-serif;margin:0 0 6px}
+header p{margin:0;max-width:70ch;color:#c9d3ee}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;display:block}
+.panel{background:var(--panel);border-radius:6px;padding:16px}
+button{font:600 16px "Red Hat Text",sans-serif;min-height:44px;padding:0 20px;border-radius:6px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{font-weight:600;display:block}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.sw{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+.sw input{width:22px;height:22px;accent-color:var(--acc)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.figs div{border-top:2px solid var(--ink);padding-top:6px}
+.figs dt{font-size:13px;color:var(--mute)}
+.figs dd{margin:0;font:700 28px/1.1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.figs .hot dd{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:right;padding:4px 6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+th:first-child,td:first-child{text-align:left}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+h2{font:700 20px/1.2 "Red Hat Display",sans-serif;margin:0 0 10px}
+.log{max-height:320px;overflow:auto}
+</style></head><body>
+<header><h1>Boost the sound, keep the flash on the beep</h1>
+<p>A 15-second test clip: one white flash and one beep each second. Turn the volume up to 600% and switch the picture delay on and off to see the difference.</p></header>
+<main>
+<section>
+<canvas id="stage" width="960" height="540"></canvas>
+<div class="panel" style="margin-top:12px">
+<label for="gain">Volume <span id="gainLbl">100%</span></label>
+<input id="gain" type="range" min="0" max="600" step="10" value="100">
+<div class="row">
+<button id="play">Play test clip</button>
+<label class="sw"><input id="delayOn" type="checkbox" checked> Delay picture by audio latency</label>
+</div>
+<p class="note">At 600% the beep peaks at 0.6 of full scale, so it gets louder without clipping. Start at a low system volume.</p>
+</div>
+</section>
+<section class="panel">
+<h2>Live readout</h2>
+<dl class="figs">
+<div><dt>Picture delay applied</dt><dd id="fDelay">–</dd></div>
+<div><dt>Gain</dt><dd id="fGain">100%</dd></div>
+<div><dt>baseLatency + outputLatency</dt><dd id="fLat">–</dd></div>
+<div class="hot"><dt>Measured offset, last flash</dt><dd id="fOff">–</dd></div>
+<div><dt>Mean offset, delay on</dt><dd id="fMeanOn">–</dd></div>
+<div><dt>Mean offset, delay off</dt><dd id="fMeanOff">–</dd></div>
+</dl>
+<p class="note">Offset is flash drawn minus beep heard, in ms; positive means the picture is late. "Beep heard" comes from the browser's own output clock (AudioContext.getOutputTimestamp), so it is measured from browser clocks, not with a microphone. The screen adds about one frame on top.</p>
+<h2 style="margin-top:16px">Per-flash log</h2>
+<div class="log"><table><thead><tr><th>Flash</th><th>Delay</th><th>Applied ms</th><th>Offset ms</th></tr></thead><tbody id="log"></tbody></table></div>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('stage'),g=cv.getContext('2d');
+const LEN=15,BEEP=0.1,FLASH=0.1,BASE=0.1;
+let ctx,gainNode,t0Ctx,t0Perf,running=false,shown=-1,rows=[];
+const lat=()=>ctx?(ctx.baseLatency||0)+(ctx.outputLatency||0):0;
+const fmt=s=>(s*1000).toFixed(1)+' ms';
+function setGain(){const v=+$('gain').value;$('gainLbl').textContent=v+'%';$('fGain').textContent=v+'%';if(gainNode)gainNode.gain.setTargetAtTime(v/100,ctx.currentTime,0.01)}
+$('gain').addEventListener('input',setGain);
+function beepAt(t){const o=ctx.createOscillator(),e=ctx.createGain();o.frequency.value=1000;e.gain.setValueAtTime(BASE,t);e.gain.setValueAtTime(0,t+BEEP);o.connect(e).connect(gainNode);o.start(t);o.stop(t+BEEP+0.02)}
+function heardPerf(ctxT){if(!ctx.getOutputTimestamp)return null;const ts=ctx.getOutputTimestamp();if(!ts||!ts.performanceTime)return null;return ts.performanceTime+(ctxT-ts.contextTime)*1000}
+async function play(){
+try{
+if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});gainNode=ctx.createGain();gainNode.connect(ctx.destination);setGain()}
+await ctx.resume();
+}catch(e){$('play').textContent='Audio blocked';return}
+t0Ctx=ctx.currentTime+0.3;t0Perf=performance.now()+300;
+for(let k=0;k<LEN;k++)beepAt(t0Ctx+k+0.5);
+shown=-1;running=true;$('play').textContent='Restart clip';
+}
+$('play').addEventListener('click',play);
+function draw(c){g.fillStyle=c;g.fillRect(0,0,cv.width,cv.height)}
+function text(s,y,size){g.fillStyle='#8a96b8';g.font='700 '+size+'px "Red Hat Display",sans-serif';g.textAlign='center';g.fillText(s,cv.width/2,y)}
+function mean(on){const r=rows.filter(x=>x.on===on&&x.off!=null);return r.length?(r.reduce((a,x)=>a+x.off,0)/r.length).toFixed(1)+' ms ('+r.length+')':'–'}
+function frame(now){
+requestAnimationFrame(frame);
+const L=lat();$('fLat').textContent=ctx?fmt(L):'–';
+const on=$('delayOn').checked;$('fDelay').textContent=ctx?(on?fmt(L):'0 ms (off)'):'–';
+if(!running){draw('#000');text('Press Play',cv.height/2+14,40);return}
+const applied=on?L:0;
+const vt=(now-t0Perf)/1000-applied;
+if(vt>LEN+0.5){running=false;return}
+const k=Math.floor(vt-0.5),ph=vt-0.5-k;
+const lit=k>=0&&k<LEN&&ph<FLASH;
+draw(lit?'#fff':'#000');
+if(!lit){text(vt<0?'…':Math.max(0,vt).toFixed(2)+' s',cv.height/2+14,40);
+g.fillStyle='#e0115f';g.fillRect(0,cv.height-10,cv.width*Math.min(1,Math.max(0,vt)/LEN),10)}
+if(lit&&k!==shown){shown=k;const hp=heardPerf(t0Ctx+k+0.5);const off=hp==null?null:now-hp;
+rows.push({k:k+1,on,applied:applied*1000,off});
+$('fOff').textContent=off==null?'n/a':off.toFixed(1)+' ms';
+$('fMeanOn').textContent=mean(true);$('fMeanOff').textContent=mean(false);
+$('log').innerHTML=rows.slice().reverse().map(r=>'<tr><td>'+r.k+'</td><td>'+(r.on?'on':'off')+'</td><td>'+r.applied.toFixed(1)+'</td><td>'+(r.off==null?'n/a':r.off.toFixed(1))+'</td></tr>').join('')}
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body></html>

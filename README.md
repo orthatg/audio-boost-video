@@ -9,7 +9,8 @@ Browser prototypes that boost a video's audio up to 600% through Web Audio (gain
 | `webcodecs/` | WebCodecs player: decodes the video and audio itself, the audio clock drives the picture, and the effect latency is measured. Includes the automated tests. [Details](webcodecs/README.md) |
 | `real-video/` | Media-element player: a `<video>` element routed into Web Audio, with copied frames delayed by the reported latency. A copy lives in `webcodecs/site/baseline/` for the tests. |
 | `snapshots/webcodecs-version-2026-12-13/` | Tagged WebCodecs version |
-| `index.html` | First version (v1), kept for reference |
+| `index.html` | Test index: links to every test page |
+| `v1.html` | First version (v1), kept for reference |
 | `issues/` | Ticket drafts filed as GitHub issues |
 
 Published pages: [WebCodecs player](https://claude.ai/artifact/A7Aw4b9cR6SaKp5UVevtSJ), [media-element player](https://claude.ai/artifact/QViZ6sGsq5SJFyXJDqtRBq).
@@ -17,6 +18,7 @@ Published pages: [WebCodecs player](https://claude.ai/artifact/A7Aw4b9cR6SaKp5UV
 ## Run it
 
 ```bash
+node serve.mjs          # test index at http://127.0.0.1:8000/
 cd webcodecs && npm install
 npm test                 # headless Chrome, muted, about 70 s
 HEADED=1 npm test        # visible Chrome, real speakers
