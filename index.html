@@ -4,120 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audio boost video tests</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --paper:#E8EDF1; --ink:#13202B; --quiet:#566775; --rule:#BCC8D1;
-  --late:#B86A00; --early:#2A62C9; --band:#D3DDE4; --row:#F4F7F9;
-  color-scheme:light dark;
-}
-@media (prefers-color-scheme:dark){
-  :root{--paper:#18212A;--ink:#E4EBF0;--quiet:#93A3B0;--rule:#34434F;
-    --late:#F0A23C;--early:#79A6FF;--band:#26333E;--row:#1F2A34}
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);
-  font:400 17px/1.5 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;
-  font-variant-numeric:tabular-nums}
-main{max-width:46rem;margin:0 auto;padding:3.5rem 1.25rem 4rem}
-h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1;margin:0 0 .9rem;
-  font-weight:800;font-variation-settings:"wdth" 125;letter-spacing:-.02em}
-.lede{max-width:36rem;margin:0 0 2.75rem;color:var(--quiet)}
-h2{font-size:1.35rem;line-height:1.2;margin:3rem 0 .35rem;font-weight:700;
-  font-variation-settings:"wdth" 112}
-h2+p{margin:0 0 1.1rem;color:var(--quiet);max-width:38rem}
-a{color:inherit;text-decoration-thickness:.08em;text-underline-offset:.18em}
-a:hover{text-decoration-thickness:.16em}
-a:focus-visible{outline:3px solid var(--early);outline-offset:3px;border-radius:2px}
-code{font:.85em/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
-  background:var(--row);padding:.1em .35em;border-radius:3px;overflow-wrap:anywhere}
-
-/* players */
-.player{background:var(--row);border-left:4px solid var(--ink);
-  padding:1.1rem 1.25rem 1.2rem;margin:0 0 1rem}
-.player h3{margin:0;font-size:1.6rem;line-height:1.15;font-weight:750;
-  font-variation-settings:"wdth" 118}
-.player p{margin:.3rem 0 1rem;max-width:36rem}
-.sync{display:grid;grid-template-columns:9.5rem 1fr 7.5rem;gap:.15rem .9rem;
-  align-items:center;font-size:.88rem}
-.sync dt{color:var(--quiet)}
-.sync dd{margin:0;text-align:right}
-.strip{position:relative;height:18px;
-  background:linear-gradient(to right,transparent calc(50% - .5px),var(--quiet) calc(50% - .5px),var(--quiet) calc(50% + .5px),transparent calc(50% + .5px))}
-.strip::before{content:"";position:absolute;top:3px;bottom:3px;
-  left:calc((100 - 8.3) / 200 * 100%);width:calc(16.6 / 200 * 100%);background:var(--band)}
-.strip i{position:absolute;top:5px;height:8px;border-radius:4px;min-width:4px;
-  left:calc((var(--a) + 100) / 200 * 100%);width:calc((var(--b) - var(--a)) / 200 * 100%);
-  background:var(--c,var(--ink))}
-.sync .axis{grid-column:2;display:flex;justify-content:space-between;color:var(--quiet);
-  font-size:.75rem;margin-top:-.1rem}
-.foot{font-size:.82rem;color:var(--quiet);margin:.9rem 0 0}
-
-ul.plain{list-style:none;padding:0;margin:0}
-ul.plain>li{padding:.55rem 0;border-top:1px solid var(--rule)}
-ul.plain>li:last-child{border-bottom:1px solid var(--rule)}
-ul.plain ul{margin:.4rem 0 0;padding-left:1.2rem}
-ul.plain ul li{margin:.3rem 0}
-ul.plain b{font-weight:650}
-
-@media (max-width:560px){
-  main{padding-top:2.25rem}
-  .sync{grid-template-columns:1fr auto;grid-auto-flow:row dense}
-  .sync dt{grid-column:1}.sync dd{grid-column:2}
-  .sync .strip{grid-column:1 / -1;margin-bottom:.55rem}
-  .sync .axis{grid-column:1 / -1}
-}
+:root{color-scheme:light dark}
+body{margin:0;font:16px/1.5 system-ui,sans-serif}
+main{max-width:40rem;margin:0 auto;padding:2.5rem 1.25rem}
+h1{font-size:1.6rem;margin:0 0 1.5rem}
+ul{list-style:none;padding:0;margin:0}
+li{padding:.75rem 0;border-top:1px solid #8884}
+li:last-child{border-bottom:1px solid #8884}
+a{font-weight:600}
+span{display:block;opacity:.7;font-size:.9rem}
 </style>
 </head>
 <body>
 <main>
 <h1>Audio boost video tests</h1>
-<p class="lede">Each player runs a test video that clicks once a second, lets you boost the sound up to 600%, and delays the picture by the audio latency your browser reports. Then it measures how far the picture lands from each click.</p>
-
-<h2>Run it in your browser</h2>
-<p>These work from this page with nothing to install. Turn your volume down before raising the gain.</p>
-
-<section class="player">
-  <h3><a href="webcodecs/site/">WebCodecs player</a></h3>
-  <p>Decodes the video itself and picks each frame to match the audio clock. Has effects, timing modes and a "Run test suite" button (10 cases, about 75 seconds).</p>
-  <dl class="sync">
-    <dt>Chrome</dt><dd class="strip" aria-hidden="true"><i style="--a:-8.3;--b:0"></i></dd><dd>−8.3 to 0.0 ms</dd>
-    <dt>Safari</dt><dd class="strip" aria-hidden="true"><i style="--a:-10.2;--b:7.8"></i></dd><dd>−10.2 to +7.8 ms</dd>
-    <dd class="axis" aria-hidden="true"><span>−100 ms</span><span>0</span><span>+100 ms</span></dd>
-  </dl>
-</section>
-
-<section class="player">
-  <h3><a href="real-video/">Media-element player</a></h3>
-  <p>A standard video element whose sound goes through Web Audio, with the picture held back in a frame buffer. Measures with the delay on and off.</p>
-  <dl class="sync">
-    <dt>Chrome, delay on</dt><dd class="strip" aria-hidden="true"><i style="--a:-1.7;--b:0.6"></i></dd><dd>−1.7 to +0.6 ms</dd>
-    <dt>Chrome, delay off</dt><dd class="strip" aria-hidden="true"><i style="--a:-35;--b:-33;--c:var(--early)"></i></dd><dd>−35 to −33 ms</dd>
-    <dt>Safari, delay on</dt><dd class="strip" aria-hidden="true"><i style="--a:15;--b:48;--c:var(--late)"></i></dd><dd>+15 to +48 ms</dd>
-    <dt>Safari, delay off</dt><dd class="strip" aria-hidden="true"><i style="--a:77;--b:95;--c:var(--late)"></i></dd><dd>+77 to +95 ms</dd>
-    <dd class="axis" aria-hidden="true"><span>−100 ms</span><span>0</span><span>+100 ms</span></dd>
-  </dl>
-</section>
-
-<p class="foot">Measured on a MacBook Pro with built-in speakers, December 2026: the range of picture-minus-sound across clicks and runs. Left of zero means the picture is early, right means it is late. The shaded band is ±8.3 ms, half a frame at 60 fps. Your numbers will differ by device and output.</p>
-
-<p>Also here: <a href="v1.html">the first version</a>, which uses generated flashes instead of a video.</p>
-
-<h2>Run the tests on your own machine</h2>
-<p>These need a copy of the repository and Node.js.</p>
-<ul class="plain">
-  <li><b>Local copy of this page:</b> <code>node serve.mjs</code>, then open <code>http://127.0.0.1:8000/</code>.</li>
-  <li><b>Automated tests:</b> <code>cd webcodecs &amp;&amp; npm install &amp;&amp; npm test</code> runs 16 tests in headless, muted Chrome. Add <code>HEADED=1</code> to use visible Chrome and real speakers.</li>
-  <li><b>Media-element copy used by the automated tests:</b> <a href="webcodecs/site/baseline/">webcodecs/site/baseline/</a></li>
-  <li><b>Measurement harness</b>, for Safari or any browser the automated tests can't drive: <code>cd webcodecs &amp;&amp; node tests/manual-harness.mjs 8765</code>. It saves results to <code>webcodecs/tests/results-manual-*.json</code>. Then open:
-    <ul>
-      <li><code>http://127.0.0.1:8765/</code> for the WebCodecs suite. The yellow button runs the suite, blue records timing diagnostics, pink runs the microphone check.</li>
-      <li><code>http://127.0.0.1:8765/baseline/</code> for the media-element player, delay on and off.</li>
-      <li><code>http://127.0.0.1:8765/duo.html?offset=0.5</code> in the browser under test, with Chrome recording at <code>duo.html?offset=0&amp;rec=1&amp;dur=120</code>, for the two-browser speaker delay test.</li>
-    </ul>
-  </li>
+<ul>
+  <li><a href="webcodecs/site/">WebCodecs player</a><span>webcodecs/site/</span></li>
+  <li><a href="real-video/">Media-element player</a><span>real-video/</span></li>
+  <li><a href="webcodecs/site/baseline/">Media-element player, test-suite copy</a><span>webcodecs/site/baseline/</span></li>
+  <li><a href="v1.html">First version (generated flashes)</a><span>v1.html</span></li>
+  <li><a href="snapshots/webcodecs-version-2026-12-13/site/">WebCodecs player, 2026-12-13 snapshot</a><span>snapshots/webcodecs-version-2026-12-13/site/</span></li>
 </ul>
 </main>
 </body>
