@@ -1,6 +1,8 @@
 # audio-boost-video
 
-Browser prototypes that boost a video's audio up to 600% through Web Audio (gain, compressor, limiter, other effects) and keep the picture in sync by delaying it by the browser's measured audio output latency. This is a prototype, not production code.
+Goal is to apply heavy audio processing to a video and play it back with no desync. I've built several applications with live streaming or playing back multiple videos. Trying different methods to see if Claude can come up with a better solution than what I have done in the past.
+
+Browser prototypes that boost a video's audio up to 600% through Web Audio (gain, compressor, limiter, other effects) and keep the picture in sync by delaying it by the browser's measured audio output latency. These are prototype, not production code.
 
 ## What's here
 
