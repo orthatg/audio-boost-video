@@ -51,7 +51,7 @@ const inject = {
   await __post('baseline', {latencyText: document.body.innerText.match(/latency[^\\n]*/gi)?.slice(0,6), offs: out}); big.textContent='Sent. Thanks!'; }); })();</script>`,
 };
 http.createServer((req, res) => {
-  const u = new URL(req.url, 'http://x');
+  const u = new URL('http://x' + req.url);
   if (u.pathname === '/duo.html') { res.writeHead(200, { 'Content-Type': 'text/html' }).end(fs.readFileSync('tests/duo.html')); return; }
   if (u.pathname === '/duotap.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(`class M extends AudioWorkletProcessor{constructor(){super();this.q=1e9;this.ns=1e-4}
 process(i){const ch=i[0]&&i[0][0];if(ch){for(let n=0;n<ch.length;n++){const a=Math.abs(ch[n]);
