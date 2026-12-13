@@ -1,0 +1,24 @@
+[
+  {
+    "bufferFrames" : 512,
+    "device" : "MacBook Pro Speakers",
+    "deviceLatencyFrames" : 70,
+    "fixedMs" : 17.375,
+    "fixedPlusOneBufferMs" : 28.041666666666668,
+    "role" : "output",
+    "safetyOffsetFrames" : 74,
+    "sampleRate" : 48000,
+    "streamLatencyFrames" : 690
+  },
+  {
+    "bufferFrames" : 512,
+    "device" : "MacBook Pro Microphone",
+    "deviceLatencyFrames" : 0,
+    "fixedMs" : 51.520833333333336,
+    "fixedPlusOneBufferMs" : 62.1875,
+    "role" : "input",
+    "safetyOffsetFrames" : 74,
+    "sampleRate" : 48000,
+    "streamLatencyFrames" : 2399
+  }
+]

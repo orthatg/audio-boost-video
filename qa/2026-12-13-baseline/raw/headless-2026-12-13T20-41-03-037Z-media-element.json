@@ -1,0 +1,76 @@
+{
+ "delay on": [
+  {
+   "applied": 29.3,
+   "off": 9.4,
+   "ruler": -16.7
+  },
+  {
+   "applied": 29.3,
+   "off": 9.4,
+   "ruler": -16.7
+  },
+  {
+   "applied": 37.3,
+   "off": 9.4,
+   "ruler": -16.7
+  },
+  {
+   "applied": 29.3,
+   "off": 9.5,
+   "ruler": -16.7
+  },
+  {
+   "applied": 29.3,
+   "off": 9.5,
+   "ruler": -16.7
+  },
+  {
+   "applied": 37.3,
+   "off": 9.6,
+   "ruler": -16.7
+  },
+  {
+   "applied": 29.3,
+   "off": 9.7,
+   "ruler": -16.7
+  }
+ ],
+ "delay off": [
+  {
+   "applied": 0,
+   "off": -28.2,
+   "ruler": 16.7
+  },
+  {
+   "applied": 0,
+   "off": -28.2,
+   "ruler": 16.7
+  },
+  {
+   "applied": 0,
+   "off": -28.2,
+   "ruler": 16.7
+  },
+  {
+   "applied": 0,
+   "off": -28.1,
+   "ruler": 16.7
+  },
+  {
+   "applied": 0,
+   "off": -28.2,
+   "ruler": 16.7
+  },
+  {
+   "applied": 0,
+   "off": -27.9,
+   "ruler": 16.7
+  },
+  {
+   "applied": 0,
+   "off": -27.8,
+   "ruler": 16.7
+  }
+ ]
+}

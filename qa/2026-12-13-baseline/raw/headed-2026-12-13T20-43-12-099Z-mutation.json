@@ -1,0 +1,162 @@
+[
+ {
+  "label": "A: speaker 50 ms later than the browser reports (shifts picture AND measurement)",
+  "caseName": "Gain 100%, no effects",
+  "n": 5,
+  "mean": -4.410300001790165,
+  "min": -6.898500008959672,
+  "max": -2.7288333303440595,
+  "offs": [
+   -2.73,
+   -2.81,
+   -2.76,
+   -6.9,
+   -6.85
+  ],
+  "pass": true
+ },
+ {
+  "label": "B: picture clock shifted -20 ms (picture early)",
+  "caseName": "Gain 100%, no effects",
+  "n": 5,
+  "mean": -26.459700001194143,
+  "min": -26.555833333346527,
+  "max": -26.357833339294302,
+  "offs": [
+   -26.56,
+   -26.42,
+   -26.45,
+   -26.51,
+   -26.36
+  ],
+  "pass": false
+ },
+ {
+  "label": "B: picture clock shifted -12 ms (picture early)",
+  "caseName": "Gain 100%, no effects",
+  "n": 5,
+  "mean": -16.812499998812562,
+  "min": -17.404833333333954,
+  "max": -16.394833333339193,
+  "offs": [
+   -17.4,
+   -16.43,
+   -17.31,
+   -16.53,
+   -16.39
+  ],
+  "pass": false
+ },
+ {
+  "label": "B: picture clock shifted -8 ms (picture early)",
+  "caseName": "Gain 100%, no effects",
+  "n": 5,
+  "mean": -8.946500005375128,
+  "min": -9.304500000012922,
+  "max": -8.738833342285943,
+  "offs": [
+   -8.75,
+   -9.18,
+   -8.75,
+   -9.3,
+   -8.74
+  ],
+  "pass": false
+ },
+ {
+  "label": "B: picture clock shifted -4 ms (picture early)",
+  "caseName": "Gain 100%, no effects",
+  "n": 5,
+  "mean": -9.421700001801947,
+  "min": -9.51750000299944,
+  "max": -9.354833330362453,
+  "offs": [
+   -9.36,
+   -9.52,
+   -9.35,
+   -9.42,
+   -9.46
+  ],
+  "pass": false
+ },
+ {
+  "label": "B: picture clock shifted +4 ms (picture late)",
+  "caseName": "Gain 100%, no effects",
+  "n": 5,
+  "mean": -0.4043000011937693,
+  "min": -0.5388333333394257,
+  "max": -0.3134999970206991,
+  "offs": [
+   -0.42,
+   -0.31,
+   -0.34,
+   -0.41,
+   -0.54
+  ],
+  "pass": true
+ },
+ {
+  "label": "B: picture clock shifted +8 ms (picture late)",
+  "caseName": "Gain 100%, no effects",
+  "n": 5,
+  "mean": 4.2048999982042,
+  "min": 3.9701666696346365,
+  "max": 4.335166669639875,
+  "offs": [
+   4.25,
+   4.19,
+   4.34,
+   4.27,
+   3.97
+  ],
+  "pass": true
+ },
+ {
+  "label": "B: picture clock shifted +12 ms (picture late)",
+  "caseName": "Gain 100%, no effects",
+  "n": 5,
+  "mean": 11.254700001183664,
+  "min": 11.205500003008638,
+  "max": 11.298500002973014,
+  "offs": [
+   11.27,
+   11.21,
+   11.26,
+   11.3,
+   11.24
+  ],
+  "pass": false
+ },
+ {
+  "label": "B: picture clock shifted +20 ms (picture late)",
+  "caseName": "Gain 100%, no effects",
+  "n": 5,
+  "mean": 13.634099994628922,
+  "min": 11.868166663683951,
+  "max": 20.274166663672077,
+  "offs": [
+   11.87,
+   11.98,
+   11.95,
+   12.1,
+   20.27
+  ],
+  "pass": false
+ },
+ {
+  "label": "C: compressor look-ahead ignored (declared latency used)",
+  "caseName": "Gain 600%, compressor + limiter",
+  "n": 5,
+  "mean": -6.105033332126913,
+  "min": -6.17616666664253,
+  "max": -6.050833330344176,
+  "offs": [
+   -6.08,
+   -6.13,
+   -6.18,
+   -6.05,
+   -6.09
+  ],
+  "pass": true
+ }
+]

@@ -1,0 +1,45 @@
+
+> test
+> node --test --test-reporter=spec tests/sync.test.mjs
+
+✔ demux + decode: first click lands at 1.000 s in the decoded audio (edit list / AAC priming handled) (801.176625ms)
+✔ effect latency is measured, including latency the browser does not declare (63.336417ms)
+✔ Gain 100%, no effects (4642.899292ms)
+✔ Gain 600%, no effects (4647.451041ms)
+✔ Gain 600%, compressor + limiter (4726.362375ms)
+✔ Gain 300%, heavy +100 ms effect (4753.050584ms)
+✔ All effects, 600% (4778.705833ms)
+✔ Pause 1.5 s and resume (6475.874542ms)
+✔ Seek forward and back (4217.479792ms)
+✔ Loop from end to start (5378.678666ms)
+✔ Should fail: ignore effect latency (2784.421958ms)
+✔ Should fail: ignore all latency (2771.248667ms)
+✔ audio actually leaves the chain (tap passes it through to the speakers) (1535.93225ms)
+✔ optional extra speaker delay moves the picture later by that amount (605.599041ms)
+✔ VideoFrames are closed: open frame count stays bounded (3.198042ms)
+
+headless Chrome, fake audio out: Chrome/158.0.0.0 base+output latency 37.3 ms
+| Case | Clicks | Mean ms | Min ms | Max ms | Result |
+|---|---|---|---|---|---|
+| Gain 100%, no effects | 5 | -0.8 | -0.9 | -0.7 | pass |
+| Gain 600%, no effects | 5 | -1.7 | -1.8 | -1.5 | pass |
+| Gain 600%, compressor + limiter | 5 | -1.6 | -1.6 | -1.5 | pass |
+| Gain 300%, heavy +100 ms effect | 5 | +5.3 | +5.2 | +5.4 | pass |
+| All effects, 600% | 5 | +4.1 | +4.0 | +4.2 | pass |
+| Pause 1.5 s and resume | 5 | -0.3 | -2.1 | +0.9 | pass |
+| Seek forward and back | 5 | -0.4 | -5.9 | +2.0 | pass |
+| Loop from end to start | 4 | +1.8 | -2.2 | +5.8 | pass |
+| Should fail: ignore effect latency | 3 | -97.7 | -97.7 | -97.6 | caught |
+| Should fail: ignore all latency | 3 | -135.2 | -135.2 | -135.1 | caught |
+| Baseline media element, delay on | 7 | +6.3 | +6.2 | +6.4 | reference |
+| Baseline media element, delay off | 7 | -36.7 | -36.9 | -36.6 | reference |
+✔ baseline: media-element page (copied frames delayed by reported latency) (15317.861375ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63902.007792
+exit 0
