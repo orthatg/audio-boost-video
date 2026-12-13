@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebCodecs audio boost sync test</title>
+<meta name="claude:search" content="A WebCodecs test player for the 21-second sync-test video (one click per second, millisecond ruler). It decodes the video and audio itself, plays the sound through a Web Audio effect chain with a 0 to 600 percent gain, a compressor, a look-ahead limiter and a 100 ms latency effect, and shows each frame when the browser's audio clock says its sound is at the speaker. It measures picture-minus-sound per click and has a one-tap test suite with pass or fail per case.">
+<link rel="preconnect" href="https://fonts.gstatic.com"><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1f4b,#e8ecf7);--band:#0b1f4b;--acc:#e0115f;--panel:light-dark(#f2f4fa,#0e1a3a);--mute:light-dark(#4a5877,#9aa6c4);--ok:light-dark(#0a7a45,#4fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:20px 16px}
+h1{font:700 clamp(28px,5vw,44px)/1.05 "Red Hat Display",system-ui,sans-serif;margin:0 0 6px}
+header p{margin:0;max-width:75ch;color:#c9d3ee}
+main{max-width:1280px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;display:block}
+.panel{background:var(--panel);border-radius:6px;padding:16px}
+button,.filebtn,select{font:600 16px "Red Hat Text",sans-serif;min-height:44px;padding:0 20px;border-radius:6px;border:0;background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;align-items:center}
+.ghost,.filebtn,select{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+select{padding:0 12px}
+.filebtn input{display:none}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,.filebtn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+label{font-weight:600;display:block}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.sw{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+.sw input{width:22px;height:22px;accent-color:var(--acc)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.figs div{border-top:2px solid var(--ink);padding-top:6px}
+.figs dt{font-size:13px;color:var(--mute)}
+.figs dd{margin:0;font:700 22px/1.15 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.figs .hot dd{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:right;padding:4px 6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+th:first-child,td:first-child{text-align:left}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--acc);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+h2{font:700 20px/1.2 "Red Hat Display",sans-serif;margin:0 0 10px}
+.log{max-height:300px;overflow:auto}
+fieldset{border:0;padding:0;margin:12px 0 0}
+legend{font-weight:600;padding:0}
+</style></head><body>
+<header><h1>WebCodecs: boosted sound, picture on the click</h1>
+<p>This version decodes the video and sound itself. The sound plays through the effect chain and drives the clock, and each frame is shown when the browser says its sound is at the speaker, effect latency included. Hear the click, look at the yellow marker: it should sit on zero.</p></header>
+<main>
+<section>
+<canvas id="stage" width="960" height="540"></canvas>
+<div class="panel" style="margin-top:12px">
+<label for="gain">Volume <span id="gainLbl">100%</span></label>
+<input id="gain" type="range" min="0" max="600" step="10" value="100">
+<div class="row">
+<button id="play" disabled>Loading…</button>
+<button id="pause" class="ghost" disabled>Pause</button>
+<button id="back" class="ghost" disabled>−5 s</button>
+<button id="fwd" class="ghost" disabled>+5 s</button>
+<label class="sw"><input id="loop" type="checkbox"> Loop</label>
+</div>
+<label for="seek" style="margin-top:12px">Position <span id="posLbl">0.0 s</span></label>
+<input id="seek" type="range" min="0" max="21.5" step="0.1" value="0">
+<fieldset><legend>Effects after the gain</legend><div class="row" style="margin-top:4px">
+<label class="sw"><input id="fxComp" type="checkbox"> Compressor</label>
+<label class="sw"><input id="fxLim" type="checkbox"> Limiter (5 ms look-ahead)</label>
+<label class="sw"><input id="fxHeavy" type="checkbox"> Heavy effect (+100 ms)</label>
+</div></fieldset>
+<div class="row"><label for="mode" style="margin-right:4px">Picture timing</label>
+<select id="mode"><option value="full">Audio clock, output and effect latency</option><option value="noFx">Audio clock, ignore effect latency</option><option value="none">Ignore all latency</option></select></div>
+<div class="row"><label for="extra" style="margin-right:4px">Extra speaker delay</label><input id="extra" type="number" min="-100" max="300" step="0.5" value="0" style="width:6em;font-size:16px"> ms</div>
+<p class="note">Optional, default 0. Add speaker delay the browser does not report, measured for this machine, OS, browser and output device. It moves the picture later. Example measured with a microphone: Safari 27.2 on a MacBook Pro's built-in speakers, 10.7 ms.</p>
+<div class="row"><label class="filebtn">Open my own video<input id="file" type="file" accept="video/mp4,video/quicktime,.mp4,.m4v,.mov"></label></div>
+<p class="note">Test clicks peak at 0.15, so 600% reaches 0.9; the limiter caps at 0.89 for louder material. Start at a low system volume. The last two timing options are deliberate mistakes, there to show the measurement catches them.</p>
+</div>
+<div class="panel" style="margin-top:12px">
+<h2>One-tap test suite</h2>
+<p class="note" style="margin-top:0">Runs 10 cases in about 75 seconds and marks each pass or fail. Pass means every click lands within one frame (16.7 ms) and the average within half a frame. The two "should fail" cases pass when the error is caught.</p>
+<div class="row"><button id="suite" disabled>Run test suite</button><button id="copySuite" class="ghost" disabled>Copy results</button></div>
+<div class="log" style="margin-top:12px"><table><thead><tr><th>Case</th><th>Clicks</th><th>Mean ms</th><th>Min ms</th><th>Max ms</th><th>Result</th></tr></thead><tbody id="suiteRows"></tbody></table></div>
+<p class="note" id="suiteNote"></p>
+</div>
+</section>
+<section class="panel">
+<h2>Live readout</h2>
+<dl class="figs">
+<div class="hot"><dt>Last click: picture minus sound</dt><dd id="fOff">–</dd></div>
+<div><dt>Last click: ruler reading when heard</dt><dd id="fFrm">–</dd></div>
+<div><dt>Mean offset (this setting)</dt><dd id="fMean">–</dd></div>
+<div><dt>Gain</dt><dd id="fGain">100%</dd></div>
+<div><dt>Output latency (base + output)</dt><dd id="fLat">–</dd></div>
+<div><dt>Effect latency measured / declared</dt><dd id="fFx">–</dd></div>
+<div><dt>Picture delayed by</dt><dd id="fDelay">–</dd></div>
+<div><dt>Peak level after effects</dt><dd id="fPeak">–</dd></div>
+<div><dt>Open VideoFrames now / max</dt><dd id="fOpen">–</dd></div>
+<div><dt>Decoders</dt><dd id="fPath" style="font-size:15px">–</dd></div>
+</dl>
+<p class="note">"Picture minus sound" is the time the click frame was drawn minus the time the click reached the speaker, in ms; positive means the picture is late. The click is found in the audio after the effects, and "reached the speaker" comes from the browser's output clock (getOutputTimestamp), so these are browser-clock numbers, not a microphone. The screen adds up to one refresh on top. "Effect latency measured" comes from pushing a click through a copy of the chain offline when the effects change.</p>
+<h2 style="margin-top:16px">Per-click log</h2>
+<div class="log"><table><thead><tr><th>Click</th><th>Case / setting</th><th>Picture − sound ms</th><th>Ruler ms</th></tr></thead><tbody id="log"></tbody></table></div>
+<div class="row"><button id="copy" class="ghost">Copy log as text</button></div>
+</section>
+</main>
+<script src="mp4box.min.js"></script>
+<script src="player.js"></script>
+<script>
+{
+const { Player } = window.WCPlayer;
+const $ = id => document.getElementById(id);
+const FIRST = 1.0, NCLICK = 20;
+const rows = [], pending = [], suiteResults = [];
+let testMode = true, tag = 'manual', peak = { peak: 0, over: 0 };
+const player = new Player({ canvas: $('stage'), fxUrl: new URL('fx.js', location.href).href,
+  onClick, onPeak: m => { peak = m; }, onState: s => uiState(s) });
+window.wc = { player, rows, suiteResults, runSuite, cases: null, ready: null, setTag: t => { tag = t; } };
+
+// ---- measurement: same method as the media-element page ----
+function onClick({ ctxT, media }) {
+  if (!testMode) return;
+  const H = player.heardPerf(ctxT); if (H == null) return;
+  const k = Math.round(media - player.latency.measuredSec - FIRST); if (k < 0 || k >= NCLICK) return;
+  const tc = FIRST + k, hit = player.drawLog.find(d => d.t > H - 600 && d.mt >= tc - 0.002 && d.mt < tc + 0.5);
+  pending.push({ k, H, tc, tag, gain: player.cfg.gain, D: hit ? hit.t : null, fr: undefined });
+}
+player.beforeDraw = now => { // canvas still holds the frame that was on screen at H
+  for (const p of pending) if (p.fr === undefined && p.H <= now) {
+    const f = readBarcode(); p.fr = f == null ? null : (f / 60 - p.tc) * 1000;
+    $('fFrm').textContent = p.fr == null ? 'n/a' : (p.fr > 0 ? '+' : '') + p.fr.toFixed(1) + ' ms';
+  }
+  for (const p of pending.slice()) if (now - p.H > 2000) pending.splice(pending.indexOf(p), 1);
+};
+player.afterDraw = (now, mt) => {
+  for (const p of pending) if (p.D == null && mt >= p.tc - 0.002 && mt < p.tc + 0.5) p.D = now;
+  for (const p of pending.slice()) if (p.D != null && p.fr !== undefined) {
+    pending.splice(pending.indexOf(p), 1); p.off = p.D - p.H; rows.push(p);
+    $('fOff').textContent = (p.off > 0 ? '+' : '') + p.off.toFixed(1) + ' ms'; render();
+  }
+};
+function readBarcode() {
+  const d = player.g.getImageData(0, 0, 960, 24).data, bits = [];
+  for (let b = 0; b < 16; b++) { const i = (12 * 960 + b * 60 + 30) * 4; bits.push(d[i] + d[i + 1] + d[i + 2] > 384 ? 1 : 0); }
+  if (!bits[0] || !bits[15]) return null; let f = 0; for (let b = 1; b < 15; b++) f = f * 2 + bits[b]; return f;
+}
+function render() {
+  const r = rows.filter(x => x.tag === tag && x.off != null);
+  $('fMean').textContent = r.length ? (r.reduce((a, x) => a + x.off, 0) / r.length).toFixed(1) + ' ms (' + r.length + ')' : '–';
+  $('log').innerHTML = rows.slice(-200).reverse().map(r => '<tr><td>' + (r.k + 1) + '</td><td>' + r.tag + '</td><td>' + r.off.toFixed(1) + '</td><td>' + (r.fr == null ? 'n/a' : (r.fr > 0 ? '+' : '') + r.fr.toFixed(1)) + '</td></tr>').join('');
+}
+const ms = s => (s * 1000).toFixed(1) + ' ms';
+function readout() {
+  const c = player.ctx; if (!c) return;
+  $('fLat').textContent = ms((c.baseLatency || 0) + (c.outputLatency || 0));
+  $('fFx').textContent = ms(player.latency.measuredSec) + ' / ' + ms(player.latency.declaredSec);
+  $('fDelay').textContent = player.mode === 'none' ? '0 ms (off)' : player.mode === 'noFx' ? 'output latency only' : 'output + ' + ms(player.latency.measuredSec);
+  $('fPeak').textContent = peak.peak.toFixed(2) + (peak.over ? ' (' + peak.over + ' clipped)' : '');
+  $('fOpen').textContent = player.openFrames + ' / ' + player.maxOpen;
+  $('posLbl').textContent = Math.max(0, player.mediaAtSpeaker(performance.now())).toFixed(1) + ' s';
+  if (!seeking) $('seek').value = Math.max(0, player.mediaAtSpeaker(performance.now()));
+}
+setInterval(readout, 200);
+
+// ---- controls ----
+function uiState(s) {
+  $('pause').disabled = !player.media; $('pause').textContent = (player.playing || player.waiting) ? 'Pause' : 'Resume';
+  if (s === 'ended') { $('play').textContent = 'Play again'; }
+}
+function setGain() { const x = +$('gain').value; $('gainLbl').textContent = x + '%'; $('fGain').textContent = x + '%'; player.setGain(x / 100); }
+$('gain').addEventListener('input', setGain);
+const setExtra = () => { const v = +$('extra').value; player.extraOutSec = isFinite(v) ? v / 1000 : 0; try { localStorage.setItem('extraSpeakerMs', String(v)); } catch (e) { /* storage may be off */ } };
+try { const v = localStorage.getItem('extraSpeakerMs'); if (v != null) $('extra').value = v; } catch (e) { /* ok */ }
+setExtra(); $('extra').addEventListener('input', setExtra);
+$('play').addEventListener('click', () => { tag = settingTag(); player.play(0).catch(e => { $('suiteNote').textContent = 'Audio start failed: ' + e.message; }); $('play').textContent = 'Restart'; });
+$('pause').addEventListener('click', () => { if (player.playing || player.waiting) player.pause(); else player.play(); });
+$('back').addEventListener('click', () => player.seek(player.mediaAtSpeaker(performance.now()) - 5));
+$('fwd').addEventListener('click', () => player.seek(player.mediaAtSpeaker(performance.now()) + 5));
+let seeking = false;
+$('seek').addEventListener('input', () => { seeking = true; });
+$('seek').addEventListener('change', () => { seeking = false; player.seek(+$('seek').value); });
+$('loop').addEventListener('change', () => { player.loop = $('loop').checked; });
+$('mode').addEventListener('change', () => { player.mode = $('mode').value; tag = settingTag(); });
+for (const id of ['fxComp', 'fxLim', 'fxHeavy']) $(id).addEventListener('change', async () => {
+  await player.setChain({ compressor: $('fxComp').checked, limiter: $('fxLim').checked, heavyMs: $('fxHeavy').checked ? 100 : 0 }); tag = settingTag(); });
+function settingTag() {
+  const c = player.cfg, fx = [c.compressor && 'comp', c.limiter && 'lim', c.heavyMs && 'heavy' + c.heavyMs].filter(Boolean).join('+') || 'no fx';
+  return Math.round(c.gain * 100) + '%, ' + fx + (player.mode === 'full' ? '' : ', ' + player.mode);
+}
+$('copy').addEventListener('click', () => {
+  const t = 'click\tsetting\tpicture_minus_sound_ms\truler_ms\n' + rows.map(r => [r.k + 1, r.tag, r.off.toFixed(1), r.fr == null ? '' : r.fr.toFixed(1)].join('\t')).join('\n');
+  navigator.clipboard.writeText(t + '\n' + envText()); $('copy').textContent = 'Copied';
+});
+function envText() { const c = player.ctx; return 'UA: ' + navigator.userAgent + '\nsampleRate: ' + c.sampleRate + '\nbase+output latency ms: ' + (((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000).toFixed(1) + '\nextra speaker delay ms: ' + (player.extraOutSec * 1000).toFixed(1) + '\ndecoders: ' + $('fPath').textContent; }
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  testMode = false; player.pause();
+  try { const info = await player.load(await f.arrayBuffer()); showInfo(info); $('seek').max = player.duration; $('play').textContent = 'Play my video'; $('suite').disabled = true; }
+  catch (err) { $('suiteNote').textContent = 'Could not open that file: ' + err.message; }
+});
+function showInfo(i) { $('fPath').textContent = 'video ' + i.videoCodec + ' via VideoDecoder; audio ' + (i.audioCodec || 'none') + ' via ' + (i.audioPath || '–'); }
+
+// ---- test suite (also driven by the headless tests) ----
+const FD = 1000 / 60;
+const sleep = t => new Promise(r => setTimeout(r, t));
+async function clicks(n, label, timeout = 15000) {
+  const start = rows.filter(r => r.tag === label).length, t0 = performance.now();
+  while (rows.filter(r => r.tag === label).length < start + n) { if (performance.now() - t0 > timeout) break; await sleep(50); }
+}
+async function setup(c) {
+  player.pause(); player.loop = false; player.mode = c.mode || 'full';
+  await player.setChain({ compressor: !!c.comp, limiter: !!c.lim, heavyMs: c.heavy || 0 });
+  player.setGain(c.gain / 100); tag = c.name; player.tap.port.postMessage('resetPeak'); peak = { peak: 0, over: 0 };
+}
+const inFrame = r => r.length > 0 && r.every(x => Math.abs(x.off) <= FD) && Math.abs(mean(r)) <= FD / 2;
+const mean = r => r.reduce((a, x) => a + x.off, 0) / r.length;
+const CASES = [
+  { name: 'Gain 100%, no effects', gain: 100, run: async c => { player.play(0.5); await clicks(5, c.name); }, pass: inFrame },
+  { name: 'Gain 600%, no effects', gain: 600, run: async c => { player.play(0.5); await clicks(5, c.name); }, pass: r => inFrame(r) && peak.over === 0 },
+  { name: 'Gain 600%, compressor + limiter', gain: 600, comp: 1, lim: 1, run: async c => { player.play(0.5); await clicks(5, c.name); }, pass: inFrame },
+  { name: 'Gain 300%, heavy +100 ms effect', gain: 300, heavy: 100, run: async c => { player.play(0.5); await clicks(5, c.name); }, pass: inFrame },
+  { name: 'All effects, 600%', gain: 600, comp: 1, lim: 1, heavy: 100, run: async c => { player.play(0.5); await clicks(5, c.name); }, pass: inFrame },
+  { name: 'Pause 1.5 s and resume', gain: 400, lim: 1, heavy: 100, run: async c => { player.play(0.5); await clicks(2, c.name); player.pause(); await sleep(1500); player.play(); await clicks(3, c.name); }, pass: inFrame },
+  { name: 'Seek forward and back', gain: 400, comp: 1, run: async c => { player.play(0.5); await clicks(1, c.name); player.seek(12.4); await clicks(2, c.name); player.seek(3.4); await clicks(2, c.name); }, pass: inFrame },
+  { name: 'Loop from end to start', gain: 200, heavy: 100, run: async c => { player.play(18.6); player.loop = true; await clicks(4, c.name, 9000); player.loop = false; }, pass: r => inFrame(r) && r.some(x => x.k <= 1) && r.some(x => x.k >= 18) },
+  { name: 'Should fail: ignore effect latency', gain: 300, heavy: 100, mode: 'noFx', run: async c => { player.play(0.5); await clicks(3, c.name); }, pass: r => r.length > 0 && mean(r) < -80, expectFail: true },
+  { name: 'Should fail: ignore all latency', gain: 300, heavy: 100, mode: 'none', run: async c => { player.play(0.5); await clicks(3, c.name); }, pass: r => r.length > 0 && mean(r) < -80 - 1000 * ((player.ctx.baseLatency || 0) + (player.ctx.outputLatency || 0)) + FD, expectFail: true },
+];
+wc.cases = CASES;
+async function runCase(c) {
+  await setup(c); await c.run(c); player.pause();
+  const r = rows.filter(x => x.tag === c.name && x.off != null);
+  const res = { name: c.name, n: r.length, mean: r.length ? mean(r) : null, min: r.length ? Math.min(...r.map(x => x.off)) : null,
+    max: r.length ? Math.max(...r.map(x => x.off)) : null, offs: r.map(x => +x.off.toFixed(2)), rulers: r.map(x => x.fr == null ? null : +x.fr.toFixed(1)),
+    peak: +peak.peak.toFixed(3), clipped: peak.over, fxMeasuredMs: +(player.latency.measuredSec * 1000).toFixed(2), fxDeclaredMs: +(player.latency.declaredSec * 1000).toFixed(2), pass: c.pass(r), expectFail: !!c.expectFail };
+  suiteResults.push(res); drawSuite(); return res;
+}
+async function runSuite(names) {
+  suiteResults.length = 0; $('suite').disabled = true; $('suiteNote').textContent = 'Running… keep this tab in front.';
+  for (const c of CASES) if (!names || names.includes(c.name)) { $('suiteNote').textContent = 'Running: ' + c.name; await runCase(c); }
+  player.mode = $('mode').value; $('suite').disabled = false; $('copySuite').disabled = false;
+  const ok = suiteResults.filter(r => r.pass).length;
+  $('suiteNote').textContent = ok + ' of ' + suiteResults.length + ' passed. ' + envText().split('\n').slice(2, 3).join('');
+  return suiteResults;
+}
+const f1 = x => x == null ? '–' : (x > 0 ? '+' : '') + x.toFixed(1);
+function drawSuite() {
+  $('suiteRows').innerHTML = suiteResults.map(r => '<tr><td>' + r.name + '</td><td>' + r.n + '</td><td>' + f1(r.mean) + '</td><td>' + f1(r.min) + '</td><td>' + f1(r.max) + '</td><td class="' + (r.pass ? 'pass' : 'fail') + '">' + (r.pass ? (r.expectFail ? 'Caught' : 'Pass') : 'Fail') + '</td></tr>').join('');
+}
+$('suite').addEventListener('click', () => { player.ctx.resume(); runSuite(); }); // resume inside the tap for iOS
+$('copySuite').addEventListener('click', () => {
+  const t = 'case\tclicks\tmean_ms\tmin_ms\tmax_ms\tresult\toffsets_ms\n' + suiteResults.map(r => [r.name, r.n, f1(r.mean), f1(r.min), f1(r.max), r.pass ? 'pass' : 'fail', r.offs.join(' ')].join('\t')).join('\n');
+  navigator.clipboard.writeText(t + '\n' + envText()); $('copySuite').textContent = 'Copied';
+});
+
+// ---- load the test video before any tap; the tap only resumes audio ----
+wc.ready = fetch('sync-test.mp4').then(r => r.arrayBuffer()).then(b => player.load(b)).then(info => {
+  showInfo(info); $('seek').max = player.duration;
+  for (const id of ['play', 'back', 'fwd', 'suite']) $(id).disabled = false; $('play').textContent = 'Play test video'; uiState();
+  return info;
+}).catch(e => { $('play').textContent = 'Not supported'; $('suiteNote').textContent = 'This browser cannot run the WebCodecs player: ' + e.message; throw e; });
+}
+</script>
+</body></html>

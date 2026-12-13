@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio boost sync prototype</title>
+<meta name="claude:search" content="A test page that plays a 21-second sync-test video with one click per second and an on-screen millisecond ruler, with a volume slider from 0 to 600 percent. The sound goes through a gain stage, and the picture is held back by the browser's reported audio output delay. The page detects each click in the audio, notes when the browser says it reaches the speakers, and shows the frame that was on screen at that moment along with the measured picture-to-sound offset. You can also load your own video.">
+<link rel="preconnect" href="https://fonts.gstatic.com"><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1f4b,#e8ecf7);--band:#0b1f4b;--acc:#e0115f;--panel:light-dark(#f2f4fa,#0e1a3a);--mute:light-dark(#4a5877,#9aa6c4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:20px 16px}
+h1{font:700 clamp(28px,5vw,44px)/1.05 "Red Hat Display",system-ui,sans-serif;margin:0 0 6px}
+header p{margin:0;max-width:75ch;color:#c9d3ee}
+main{max-width:1280px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;display:block}
+#src{position:fixed;left:0;bottom:0;width:16px;height:9px;opacity:.01;pointer-events:none}
+.panel{background:var(--panel);border-radius:6px;padding:16px}
+button,.filebtn{font:600 16px "Red Hat Text",sans-serif;min-height:44px;padding:0 20px;border-radius:6px;border:0;background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;align-items:center}
+.filebtn{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.filebtn input{display:none}
+button:focus-visible,input:focus-visible,.filebtn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+label{font-weight:600;display:block}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.sw{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+.sw input{width:22px;height:22px;accent-color:var(--acc)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.figs div{border-top:2px solid var(--ink);padding-top:6px}
+.figs dt{font-size:13px;color:var(--mute)}
+.figs dd{margin:0;font:700 26px/1.1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.figs .hot dd{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:right;padding:4px 6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+th:first-child,td:first-child{text-align:left}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+h2{font:700 20px/1.2 "Red Hat Display",sans-serif;margin:0 0 10px}
+.log{max-height:300px;overflow:auto}
+#snap{width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;display:block;margin-top:8px}
+</style></head><body>
+<header><h1>Boost the sound, keep the picture on the click</h1>
+<p>A 21-second sync-test video: one click per second and a millisecond ruler. When you hear a click, look at the yellow marker. Left of zero means the picture is late, right of zero means it is early. Turn the volume up to 600% and switch the picture delay on and off to compare.</p></header>
+<main>
+<section>
+<canvas id="stage" width="960" height="540"></canvas>
+<video id="src" src="sync-test.mp4" playsinline preload="auto" crossorigin="anonymous"></video>
+<div class="panel" style="margin-top:12px">
+<label for="gain">Volume <span id="gainLbl">100%</span></label>
+<input id="gain" type="range" min="0" max="600" step="10" value="100">
+<div class="row">
+<button id="play">Play test video</button>
+<button id="pause" disabled style="background:transparent;color:var(--ink);border:2px solid var(--ink)">Pause</button>
+<label class="sw"><input id="loop" type="checkbox"> Loop</label>
+<label class="sw"><input id="delayOn" type="checkbox" checked> Delay picture by audio latency</label>
+<label class="filebtn">Open my own video<input id="file" type="file" accept="video/*"></label>
+</div>
+<div class="row"><label for="extra" style="margin-right:4px">Extra speaker delay</label><input id="extra" type="number" min="-100" max="300" step="0.5" value="0" style="width:6em;font-size:16px"> ms</div>
+<p class="note">Optional, default 0. Speaker delay the browser does not report, measured for this machine, OS, browser and output device; it moves the picture later. Example measured with a microphone: Safari 27.2 on a MacBook Pro's built-in speakers, 10.7 ms.</p>
+<p class="note">The test clicks peak at 0.15, so 600% reaches 0.9 without clipping. Start at a low system volume. With your own video the delay and gain work the same, but the click measurements only work with the test video.</p>
+</div>
+<div class="panel" style="margin-top:12px">
+<h2>Frame on screen when the last click was heard</h2>
+<canvas id="snap" width="960" height="540"></canvas>
+<p class="note" id="snapNote">Captured at the moment the browser says the click reached the speakers. Read the marker: it shows how far the picture was from the click.</p>
+</div>
+</section>
+<section class="panel">
+<h2>Live readout</h2>
+<dl class="figs">
+<div><dt>Picture delay applied</dt><dd id="fDelay">–</dd></div>
+<div><dt>Gain</dt><dd id="fGain">100%</dd></div>
+<div><dt>baseLatency + outputLatency</dt><dd id="fLat">–</dd></div>
+<div><dt>Display refresh (measured)</dt><dd id="fHz">–</dd></div>
+<div class="hot"><dt>Last click: picture minus sound</dt><dd id="fOff">–</dd></div>
+<div><dt>Last click: ruler reading when heard</dt><dd id="fFrm">–</dd></div>
+<div><dt>Mean offset, delay on</dt><dd id="fMeanOn">–</dd></div>
+<div><dt>Mean offset, delay off</dt><dd id="fMeanOff">–</dd></div>
+</dl>
+<p class="note">"Picture minus sound" is the time the click frame was drawn minus the time the click was heard, in ms; positive means the picture is late. The click is found in the audio samples themselves, and "heard" comes from the browser's output clock (AudioContext.getOutputTimestamp), so these are browser-clock measurements, not a microphone. "Ruler reading" is read from the barcode of the frame that was showing at that moment: it is the ruler value you would see, so negative means the picture is late. The screen itself adds up to one refresh on top.</p>
+<h2 style="margin-top:16px">Per-click log</h2>
+<div class="log"><table><thead><tr><th>Click</th><th>Delay</th><th>Applied ms</th><th>Picture − sound ms</th><th>Ruler reading ms</th></tr></thead><tbody id="log"></tbody></table></div>
+<div class="row"><button id="copy" style="background:transparent;color:var(--ink);border:2px solid var(--ink)">Copy log as text</button></div>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const v=$('src'),cv=$('stage'),g=cv.getContext('2d'),sn=$('snap'),sg=sn.getContext('2d',{willReadFrequently:true});
+const FPS=60,FIRST=1.0,NCLICK=20,POOL=48;
+let ctx,gainNode,testMode=true,rows=[],pending=[],lastClickIdx=-1;
+// ring buffer of copied frames: {c:canvas, mt:mediaTime, pt:natural display time (perf ms)}
+const pool=[...Array(POOL)].map(()=>{const c=document.createElement('canvas');c.width=960;c.height=540;return {c,x:c.getContext('2d'),mt:-1,pt:-1}});
+let wr=0,shownSlot=null,lastDraw=0,vsync=[],drawLog=[];
+const lat=()=>ctx?(ctx.baseLatency||0)+(ctx.outputLatency||0):0;
+let extra=0; // optional user offset (s): speaker delay the browser does not report
+const setExtra=()=>{const x=+$('extra').value;extra=isFinite(x)?x/1000:0;try{localStorage.setItem('extraSpeakerMs',String(x))}catch(e){}};
+try{const x=localStorage.getItem('extraSpeakerMs');if(x!=null)$('extra').value=x}catch(e){}
+setExtra();$('extra').addEventListener('input',setExtra);
+const fmt=s=>(s*1000).toFixed(1)+' ms';
+function setGain(){const x=+$('gain').value;$('gainLbl').textContent=x+'%';$('fGain').textContent=x+'%';if(gainNode)gainNode.gain.setTargetAtTime(x/100,ctx.currentTime,0.01)}
+$('gain').addEventListener('input',setGain);
+function grab(pt,mt){const s=pool[wr];wr=(wr+1)%POOL;s.x.drawImage(v,0,0,960,540);s.mt=mt;s.pt=pt}
+if('requestVideoFrameCallback' in HTMLVideoElement.prototype){
+  const cb=(now,m)=>{grab(m.expectedDisplayTime||now,m.mediaTime);v.requestVideoFrameCallback(cb)};v.requestVideoFrameCallback(cb);
+}else{let last=-1;(function poll(now){if(v.currentTime!==last&&v.readyState>=2){last=v.currentTime;grab(now,last)}requestAnimationFrame(poll)})()}
+
+function setup(){ // synchronous: must run inside the tap for iOS
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // play even with the silent switch on
+  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+  const src=ctx.createMediaElementSource(v);gainNode=ctx.createGain();src.connect(gainNode).connect(ctx.destination);setGain();
+  if(!ctx.audioWorklet){$('snapNote').textContent='Click detection unavailable in this browser. Delay and gain still work.';return}
+  ctx.audioWorklet.addModule('tap.js').then(()=>{
+    const tap=new AudioWorkletNode(ctx,'tap'),sink=ctx.createGain();sink.gain.value=0;
+    src.connect(tap).connect(sink).connect(ctx.destination);
+    tap.port.onmessage=e=>onClick(e.data);
+  }).catch(e=>{$('snapNote').textContent='Click detection unavailable in this browser ('+e.message+'). Delay and gain still work.'});
+}
+// Speaker time of context time ctxT. Safari 27.2 leaves base+output latency out of getOutputTimestamp (contextTime within ~3 ms of
+// currentTime, measured on a Mac), so add it back there; Chrome's already includes it. Plus the optional extra offset.
+function heardPerf(ctxT){if(!ctx.getOutputTimestamp)return null;const ts=ctx.getOutputTimestamp();if(!ts||!ts.performanceTime)return null;
+  const L=lat(),unc=L>0.002&&ctx.currentTime-ts.contextTime<L/2;tsUnc=unc;return ts.performanceTime+(ctxT-ts.contextTime+(unc?L:0)+extra)*1000}
+let tsUnc=null;
+function onClick(ctxT){
+  if(!testMode)return;
+  const H=heardPerf(ctxT);if(H==null)return;
+  const k=Math.round(v.currentTime-FIRST);if(k<0||k>=NCLICK)return;
+  const tc=FIRST+k,hit=drawLog.find(d=>d.t>H-600&&d.mt>=tc-0.002&&d.mt<tc+0.5); // d.t check: an older run's draw of the same frame must not match (seen on Safari: -7350 ms)
+  pending.push({k,H,tc,on:$('delayOn').checked,applied:curDelay(),D:hit?hit.t:null,frame:null});
+}
+function curDelay(){return $('delayOn').checked?lat()+extra:0}
+function play(){ // everything that needs the tap happens before the first await
+  try{if(!ctx)setup();ctx.resume();v.currentTime=0;drawLog.length=0;pending.length=0;
+    v.play().then(()=>{$('play').textContent='Restart'}).catch(e=>{$('play').textContent='Blocked: '+e.name;$('snapNote').textContent='Play failed: '+e.name+': '+e.message})
+  }catch(e){$('play').textContent='Blocked: '+e.name;$('snapNote').textContent='Setup failed: '+e.name+': '+e.message}
+}
+$('play').addEventListener('click',play);
+$('pause').addEventListener('click',()=>{if(v.paused){v.play().catch(()=>{})}else v.pause()});
+v.addEventListener('play',()=>{$('pause').disabled=false;$('pause').textContent='Pause'});
+v.addEventListener('pause',()=>{$('pause').textContent='Resume';pending.length=0});
+v.addEventListener('ended',()=>{$('pause').textContent='Resume';$('pause').disabled=true;$('play').textContent='Play again'});
+$('loop').addEventListener('change',()=>{v.loop=$('loop').checked});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;testMode=false;v.src=URL.createObjectURL(f);v.loop=$('loop').checked;pool.forEach(s=>s.mt=-1);$('play').textContent='Play my video';$('snapNote').textContent='Your own video: delay and gain are live; click measurements need the test video (reload the page).'});
+function readBarcode(){ // 16 blocks of 60px in top 24px rows of the 960x540 frame
+  const d=sg.getImageData(0,0,960,24).data;let bits=[];
+  for(let b=0;b<16;b++){const i=(12*960+b*60+30)*4;bits.push(d[i]+d[i+1]+d[i+2]>384?1:0)}
+  if(!bits[0]||!bits[15])return null;let f=0;for(let b=1;b<15;b++)f=f*2+bits[b];return f}
+function mean(on){const r=rows.filter(x=>x.on===on&&x.off!=null);return r.length?(r.reduce((a,x)=>a+x.off,0)/r.length).toFixed(1)+' ms ('+r.length+')':'–'}
+function render(){
+  $('fMeanOn').textContent=mean(true);$('fMeanOff').textContent=mean(false);
+  $('log').innerHTML=rows.slice().reverse().map(r=>'<tr><td>'+(r.k+1)+'</td><td>'+(r.on?'on':'off')+'</td><td>'+(r.applied*1000).toFixed(1)+'</td><td>'+(r.off==null?'n/a':r.off.toFixed(1))+'</td><td>'+(r.fr==null?'n/a':(r.fr>0?'+':'')+r.fr.toFixed(1))+'</td></tr>').join('')}
+$('copy').addEventListener('click',()=>{const t='click\tdelay\tapplied_ms\tpicture_minus_sound_ms\tframe_on_screen_ms\n'+rows.map(r=>[r.k+1,r.on?'on':'off',(r.applied*1000).toFixed(1),r.off==null?'':r.off.toFixed(1),r.fr==null?'':r.fr.toFixed(1)].join('\t')).join('\n');navigator.clipboard.writeText(t+'\nUA: '+navigator.userAgent+'\nlatency_ms: '+(lat()*1000).toFixed(1)+'\nextra_ms: '+(extra*1000).toFixed(1)+'\ntimestamp_without_latency: '+tsUnc);$('copy').textContent='Copied'});
+function frame(now){
+  requestAnimationFrame(frame);
+  if(lastDraw){vsync.push(now-lastDraw);if(vsync.length>60)vsync.shift()}lastDraw=now;
+  const vs=vsync.length?vsync.slice().sort((a,b)=>a-b)[vsync.length>>1]:16.7;
+  $('fHz').textContent=(1000/vs).toFixed(0)+' Hz';
+  $('fLat').textContent=ctx?fmt(lat()):'–';
+  const delay=curDelay()*1000;$('fDelay').textContent=ctx?($('delayOn').checked?fmt(delay/1000):'0 ms (off)'):'–';
+  // 1) anything heard before this rAF: the canvas still holds the frame that was showing then
+  for(const p of pending)if(p.frame==null&&p.H<=now){
+    sg.drawImage(cv,0,0);const f=testMode?readBarcode():null;p.frame=f==null?NaN:f;
+    p.fr=f==null?null:(f/FPS-p.tc)*1000;
+    $('fFrm').textContent=p.fr==null?'n/a':(p.fr>0?'+':'')+p.fr.toFixed(1)+' ms';
+  }
+  // 2) pick the newest copied frame whose delayed display time has come
+  let best=null;for(const s of pool)if(s.mt>=0&&s.pt+delay<=now+vs/2&&(!best||s.pt>best.pt))best=s;
+  if(best&&best!==shownSlot){shownSlot=best;g.drawImage(best.c,0,0);drawLog.push({t:now,mt:best.mt});if(drawLog.length>240)drawLog.shift();
+    for(const p of pending)if(p.D==null&&best.mt>=p.tc-0.002&&best.mt<p.tc+0.5)p.D=now;
+  }
+  if(!shownSlot){g.fillStyle='#000';g.fillRect(0,0,960,540);g.fillStyle='#8a96b8';g.font='700 40px "Red Hat Display",sans-serif';g.textAlign='center';g.fillText('Press Play',480,284)}
+  // 3) finish events
+  for(const p of pending.slice())if(p.D!=null&&p.frame!=null){
+    pending.splice(pending.indexOf(p),1);p.off=p.D-p.H;rows.push(p);
+    $('fOff').textContent=(p.off>0?'+':'')+p.off.toFixed(1)+' ms';render();
+  }else if(now-p.H>2000)pending.splice(pending.indexOf(p),1);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body></html>

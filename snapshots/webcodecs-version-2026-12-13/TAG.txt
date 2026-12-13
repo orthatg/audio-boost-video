@@ -1,0 +1,3 @@
+WebCodecs version, tagged 2026-12-13 at Mike's request.
+Artifact: https://claude.ai/artifact/A7Aw4b9cR6SaKp5UVevtSJ version 1797188175-ee49
+Snapshot of webcodecs/ (without node_modules). Run: npm install && npm test (HEADED=1 for real audio).

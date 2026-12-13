@@ -1,0 +1,29 @@
+{
+ "kind": "baseline",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+ "at": "2026-12-13T18:05:31.494Z",
+ "latencyText": [
+  "latency",
+  "Latency + outputLatency"
+ ],
+ "offs": {
+  "delay on": [
+   49.6,
+   84.6,
+   84.6,
+   51.6,
+   87.6,
+   87.6,
+   54.6
+  ],
+  "delay off": [
+   -7352.6,
+   -7319.6,
+   -7317.6,
+   -7350.6,
+   -7317.6,
+   -7314.6,
+   -7347.6
+  ]
+ }
+}

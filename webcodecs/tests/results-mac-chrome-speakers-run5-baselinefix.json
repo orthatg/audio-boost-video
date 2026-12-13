@@ -1,0 +1,329 @@
+{
+ "env": {
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "sampleRate": 48000,
+  "baseLatencyMs": 5.333333333333333,
+  "outputLatencyMs": 32
+ },
+ "cases": [
+  {
+   "name": "Gain 100%, no effects",
+   "n": 5,
+   "mean": -4.854699994635484,
+   "min": -8.16983332439213,
+   "max": 0.23016667560705173,
+   "offs": [
+    -8.17,
+    -0.03,
+    0.23,
+    -8.13,
+    -8.17
+   ],
+   "rulers": [
+    0,
+    0,
+    -16.7,
+    0,
+    0
+   ],
+   "peak": 0.134,
+   "clipped": 0,
+   "fxMeasuredMs": 0,
+   "fxDeclaredMs": 0,
+   "pass": true,
+   "expectFail": false
+  },
+  {
+   "name": "Gain 600%, no effects",
+   "n": 5,
+   "mean": -6.332499997019477,
+   "min": -6.866833324392246,
+   "max": -5.82450000298013,
+   "offs": [
+    -5.87,
+    -5.82,
+    -6.87,
+    -6.33,
+    -6.77
+   ],
+   "rulers": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "peak": 0.807,
+   "clipped": 0,
+   "fxMeasuredMs": 0,
+   "fxDeclaredMs": 0,
+   "pass": true,
+   "expectFail": false
+  },
+  {
+   "name": "Gain 600%, compressor + limiter",
+   "n": 5,
+   "mean": -7.56643332796848,
+   "min": -8.264833336312222,
+   "max": -7.301166657725844,
+   "offs": [
+    -7.4,
+    -8.26,
+    -7.4,
+    -7.46,
+    -7.3
+   ],
+   "rulers": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "peak": 0.833,
+   "clipped": 0,
+   "fxMeasuredMs": 11,
+   "fxDeclaredMs": 5,
+   "pass": true,
+   "expectFail": false
+  },
+  {
+   "name": "Gain 300%, heavy +100 ms effect",
+   "n": 5,
+   "mean": -6.719166664281147,
+   "min": -7.30316666368708,
+   "max": -6.299166669643455,
+   "offs": [
+    -6.36,
+    -7.3,
+    -6.36,
+    -6.3,
+    -7.27
+   ],
+   "rulers": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "peak": 0.403,
+   "clipped": 0,
+   "fxMeasuredMs": 100,
+   "fxDeclaredMs": 100,
+   "pass": true,
+   "expectFail": false
+  },
+  {
+   "name": "All effects, 600%",
+   "n": 5,
+   "mean": -6.410699997018673,
+   "min": -6.798166669646889,
+   "max": -6.198166669644706,
+   "offs": [
+    -6.8,
+    -6.33,
+    -6.39,
+    -6.33,
+    -6.2
+   ],
+   "rulers": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "peak": 0.833,
+   "clipped": 0,
+   "fxMeasuredMs": 111,
+   "fxDeclaredMs": 105,
+   "pass": true,
+   "expectFail": false
+  },
+  {
+   "name": "Pause 1.5 s and resume",
+   "n": 5,
+   "mean": -1.4055333309486742,
+   "min": -2.468999994041951,
+   "max": -0.5668333363100828,
+   "offs": [
+    -1.03,
+    -0.57,
+    -2.47,
+    -1.5,
+    -1.47
+   ],
+   "rulers": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "peak": 0.538,
+   "clipped": 0,
+   "fxMeasuredMs": 105,
+   "fxDeclaredMs": 105,
+   "pass": true,
+   "expectFail": false
+  },
+  {
+   "name": "Seek forward and back",
+   "n": 5,
+   "mean": -3.622433333331719,
+   "min": -8.15783333631407,
+   "max": -0.7324999999982538,
+   "offs": [
+    -3.02,
+    -0.73,
+    -8.16,
+    -2.74,
+    -3.47
+   ],
+   "rulers": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "peak": 0.658,
+   "clipped": 0,
+   "fxMeasuredMs": 6,
+   "fxDeclaredMs": 0,
+   "pass": true,
+   "expectFail": false
+  },
+  {
+   "name": "Loop from end to start",
+   "n": 4,
+   "mean": -2.2721666644265497,
+   "min": -4.027499994030222,
+   "max": -0.670833324387786,
+   "offs": [
+    -3.67,
+    -4.03,
+    -0.72,
+    -0.67
+   ],
+   "rulers": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "peak": 0.269,
+   "clipped": 0,
+   "fxMeasuredMs": 100,
+   "fxDeclaredMs": 100,
+   "pass": true,
+   "expectFail": false
+  },
+  {
+   "name": "Should fail: ignore effect latency",
+   "n": 3,
+   "mean": -101.77661111012033,
+   "min": -102.19516666964773,
+   "max": -101.36483333334036,
+   "offs": [
+    -101.77,
+    -102.2,
+    -101.36
+   ],
+   "rulers": [
+    100,
+    100,
+    100
+   ],
+   "peak": 0.403,
+   "clipped": 0,
+   "fxMeasuredMs": 100,
+   "fxDeclaredMs": 100,
+   "pass": true,
+   "expectFail": true
+  },
+  {
+   "name": "Should fail: ignore all latency",
+   "n": 3,
+   "mean": -135.97361110812685,
+   "min": -136.35983332736942,
+   "max": -135.30116666964022,
+   "offs": [
+    -136.26,
+    -135.3,
+    -136.36
+   ],
+   "rulers": [
+    133.3,
+    133.3,
+    133.3
+   ],
+   "peak": 0.403,
+   "clipped": 0,
+   "fxMeasuredMs": 100,
+   "fxDeclaredMs": 100,
+   "pass": true,
+   "expectFail": true
+  }
+ ],
+ "baseline": {
+  "delay on": {
+   "n": 7,
+   "offs": [
+    -0.6,
+    -0.5,
+    -0.5,
+    7.7,
+    -0.7,
+    -0.5,
+    -0.7
+   ],
+   "mean": 0.5999999999999999,
+   "min": -0.7,
+   "max": 7.7
+  },
+  "delay off": {
+   "n": 7,
+   "offs": [
+    -35.1,
+    -34.8,
+    -35.3,
+    -34.9,
+    -34.9,
+    -35,
+    -35.1
+   ],
+   "mean": -35.01428571428571,
+   "min": -35.3,
+   "max": -34.8
+  }
+ },
+ "latency": {
+  "none": {
+   "measuredMs": 0,
+   "declaredMs": 0
+  },
+  "comp": {
+   "measuredMs": 6,
+   "declaredMs": 0
+  },
+  "lim": {
+   "measuredMs": 5,
+   "declaredMs": 5
+  },
+  "heavy": {
+   "measuredMs": 100,
+   "declaredMs": 100
+  },
+  "all": {
+   "measuredMs": 111,
+   "declaredMs": 105
+  }
+ },
+ "outputPeak": 0.8055239915847778,
+ "frames": {
+  "now": 13,
+  "max": 17
+ }
+}

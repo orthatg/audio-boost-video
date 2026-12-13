@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Two-browser speaker delay test</title>
+<style>body{font:18px/1.5 system-ui;margin:24px}button{font-size:22px;padding:14px 20px;background:#ffd400;border:0;border-radius:8px}#s{margin-top:12px}</style></head>
+<body>
+<h1>Two-browser speaker delay test</h1>
+<p>Each browser plays a click when it believes its sound reaches the speaker at a whole wall-clock second (Chrome) or half second (Safari). One microphone records both, so any change in the half-second gap is the difference in real speaker delay.</p>
+<button id="go">Start (30 s)</button><div id="s"></div>
+<script>
+{
+const q = new URLSearchParams(location.search), off = +(q.get('offset') || 0), rec = q.get('rec') === '1', $ = id => document.getElementById(id);
+const wallNow = () => performance.timeOrigin + performance.now();
+$('go').addEventListener('click', async () => {
+  const c = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); c.resume();
+  $('go').disabled = true; $('s').textContent = 'Starting…';
+  const onsets = [], sched = [];
+  if (rec) {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+    await c.audioWorklet.addModule('/duotap.js');
+    const src = c.createMediaStreamSource(st), mt = new AudioWorkletNode(c, 'duotap'), sink = c.createGain(); sink.gain.value = 0;
+    src.connect(mt); mt.connect(sink); sink.connect(c.destination);
+    mt.port.onmessage = e => { const ts = c.getOutputTimestamp(); onsets.push({ r: e.data.r, a: e.data.a, wall: performance.timeOrigin + ts.performanceTime + (e.data.r - ts.contextTime) * 1000 }); };
+  }
+  const b = c.createBuffer(1, 96, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < 96; i++) d[i] = (i % 2 ? -1 : 1) * 0.9 * (1 - i / 96);
+  const outTs = () => { const ts = c.getOutputTimestamp(), lat = (c.baseLatency || 0) + (c.outputLatency || 0);
+    if (lat > 0.002 && c.currentTime - ts.contextTime < lat / 2) return { contextTime: ts.contextTime - lat, performanceTime: ts.performanceTime, fixed: true };
+    return { contextTime: ts.contextTime, performanceTime: ts.performanceTime, fixed: false }; };
+  await new Promise(r => setTimeout(r, 1000));
+  const end = wallNow() + 1000 * +(q.get('dur') || 30);
+  let W = Math.ceil(wallNow() / 1000) * 1000 + off * 1000 + 1000;
+  while (W < end) {
+    while (wallNow() < W - 300) await new Promise(r => setTimeout(r, 20));
+    const ts = outTs(), wp = W - performance.timeOrigin, t = ts.contextTime + (wp - ts.performanceTime) / 1000;
+    const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(t);
+    sched.push({ W, t, cur: c.currentTime, assumedMs: (c.currentTime - (ts.contextTime + (performance.now() - ts.performanceTime) / 1000)) * 1000, fixed: ts.fixed });
+    $('s').textContent = 'Click ' + sched.length + ' …'; W += 1000;
+  }
+  await new Promise(r => setTimeout(r, 1500));
+  await fetch('/results', { method: 'POST', body: JSON.stringify({ kind: 'duo-' + (rec ? 'rec' : 'play') + '-' + off, ua: navigator.userAgent, baseLatencyMs: (c.baseLatency || 0) * 1000, outputLatencyMs: (c.outputLatency || 0) * 1000, sched, onsets }) });
+  $('s').textContent = 'Sent. Thanks!';
+});
+}
+</script>
+</body></html>
