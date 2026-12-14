@@ -1,41 +1,41 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audio boost video tests</title>
 <style>
-:root{color-scheme:light dark}
-body{margin:0 auto;max-width:760px;padding:24px 16px;font:16px/1.55 system-ui,sans-serif}
-h1{font-size:32px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:28px 0 6px}
-ul{padding-left:20px}li{margin:6px 0}code{font-size:14px}p.n{color:GrayText;margin:4px 0}
-</style></head><body>
+:root{--bg:#1E1F22;--ink:#F2F2F2;--quiet:#C8C8C8;--accent:#FFB547;--line:#3A3B40;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:38rem;margin:0 auto;padding:3rem 1.25rem}
+h1{font-size:2.3rem;line-height:1.1;margin:0 0 .5rem;letter-spacing:-.02em}
+.lede{color:var(--ink);margin:0 0 2.25rem}
+h2{font-size:1rem;color:var(--quiet);font-weight:600;margin:2.25rem 0 .5rem}
+ul{list-style:none;padding:0;margin:0}
+li a{display:block;padding:.85rem 1rem .85rem calc(1rem - 3px);margin:0 -1rem;border-left:3px solid transparent;
+  text-decoration:none;color:inherit;border-radius:0 6px 6px 0}
+li a:hover,li a:focus-visible{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);outline:none}
+li b{display:block;font-size:1.2rem;color:var(--accent)}
+li span{color:var(--quiet)}
+.big b{font-size:1.45rem}
+</style>
+</head>
+<body>
+<main>
 <h1>Audio boost video tests</h1>
-<p>Each page plays the sync-test video (one click per second) with gain up to 600% and measures picture minus sound per click. A positive value means the picture is late.</p>
+<p class="lede">Boost a video's sound up to 600% and see whether the picture stays in sync. Each player shows how far the picture lands from every click.</p>
 
-<h2>Pages (served by <code>node serve.mjs</code>, http://127.0.0.1:8000/)</h2>
 <ul>
-<li><a href="webcodecs/site/">WebCodecs player</a>: effects, picture timing modes, and the in-page "Run test suite" (10 cases, about 75 s).</li>
-<li><a href="real-video/">Media-element player</a>: a <code>&lt;video&gt;</code> element routed through Web Audio. Measures with the delay on and off.</li>
-<li><a href="webcodecs/site/baseline/">Media-element copy used by the automated tests</a></li>
-<li><a href="v1.html">First version (v1)</a></li>
+  <li class="big"><a href="webcodecs/site/"><b>WebCodecs player</b><span>The newest player. Effects, timing modes and a built-in test suite.</span></a></li>
+  <li class="big"><a href="real-video/"><b>Media-element player</b><span>A regular video element with its sound boosted. Compare sync with the delay on and off.</span></a></li>
 </ul>
 
-<h2>Measurement pages (served by <code>cd webcodecs &amp;&amp; node tests/manual-harness.mjs 8765</code>)</h2>
-<p class="n">These send their results back to the harness, which saves them in <code>webcodecs/tests/results-manual-*.json</code>. Use them for Safari or any browser that Playwright can't drive.</p>
+<h2>Older versions and test copies</h2>
 <ul>
-<li><a href="http://127.0.0.1:8765/">WebCodecs suite + report</a>: the yellow button runs the suite, the blue button records timing diagnostics, and the pink button runs the mic check (the suite with the microphone recording the speakers).</li>
-<li><a href="http://127.0.0.1:8765/baseline/">Media-element delay on/off + report</a></li>
-<li><a href="http://127.0.0.1:8765/duo.html?offset=0.5">Two-browser speaker delay test</a>: open this one in the browser under test, with a Chrome recorder at <code>duo.html?offset=0&amp;rec=1&amp;dur=120</code>.</li>
+  <li><a href="snapshots/webcodecs-version-2026-12-13/site/"><b>WebCodecs player, Dec 13 snapshot</b><span>The version tagged on December 13.</span></a></li>
+  <li><a href="webcodecs/site/baseline/"><b>Media-element player, test copy</b><span>The copy the automated tests run against.</span></a></li>
+  <li><a href="v1.html"><b>First version</b><span>The original prototype, with generated flashes instead of a video.</span></a></li>
 </ul>
-
-<h2>Automated (command line)</h2>
-<ul>
-<li><code>cd webcodecs &amp;&amp; npm install &amp;&amp; npm test</code> runs 16 tests in headless, muted Chrome.</li>
-<li><code>HEADED=1 npm test</code> runs them in visible Chrome with real speakers.</li>
-</ul>
-
-<h2>Published copies</h2>
-<ul>
-<li><a href="https://claude.ai/artifact/A7Aw4b9cR6SaKp5UVevtSJ">WebCodecs player</a></li>
-<li><a href="https://claude.ai/artifact/QViZ6sGsq5SJFyXJDqtRBq">Media-element player</a></li>
-<li><a href="https://github.com/orthatg/audio-boost-video/issues">Issues</a></li>
-</ul>
-</body></html>
+</main>
+</body>
+</html>
