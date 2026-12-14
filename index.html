@@ -5,18 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audio boost video tests</title>
 <style>
-:root{color-scheme:light dark}
-body{max-width:40rem;margin:0 auto;padding:2rem 1rem;font:17px/1.6 system-ui,sans-serif}
+:root{--bg:#F5F7F8;--ink:#14212B;--quiet:#5A6873;--accent:#0E7C7B;--line:#D5DDE2;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#141B21;--ink:#E3EAEE;--quiet:#97A5AF;--accent:#4FC2BE;--line:#2A363F}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:38rem;margin:0 auto;padding:3rem 1.25rem}
+h1{font-size:2.3rem;line-height:1.1;margin:0 0 .5rem;letter-spacing:-.02em}
+.lede{color:var(--quiet);margin:0 0 2.25rem}
+h2{font-size:1rem;color:var(--quiet);font-weight:600;margin:2.25rem 0 .5rem}
+ul{list-style:none;padding:0;margin:0}
+li a{display:block;padding:.85rem 1rem .85rem calc(1rem - 3px);margin:0 -1rem;border-left:3px solid transparent;
+  text-decoration:none;color:inherit;border-radius:0 6px 6px 0}
+li a:hover,li a:focus-visible{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);outline:none}
+li b{display:block;font-size:1.2rem;color:var(--accent)}
+li span{color:var(--quiet)}
+.big b{font-size:1.45rem}
 </style>
 </head>
 <body>
+<main>
 <h1>Audio boost video tests</h1>
+<p class="lede">Boost a video's sound up to 600% and see whether the picture stays in sync. Each player shows how far the picture lands from every click.</p>
+
 <ul>
-  <li><a href="webcodecs/site/">WebCodecs player</a></li>
-  <li><a href="real-video/">Media-element player</a></li>
-  <li><a href="webcodecs/site/baseline/">Media-element player (test copy)</a></li>
-  <li><a href="v1.html">First version (v1)</a></li>
-  <li><a href="snapshots/webcodecs-version-2026-12-13/site/">WebCodecs player (2026-12-13 snapshot)</a></li>
+  <li class="big"><a href="webcodecs/site/"><b>WebCodecs player</b><span>The newest player. Effects, timing modes and a built-in test suite.</span></a></li>
+  <li class="big"><a href="real-video/"><b>Media-element player</b><span>A regular video element with its sound boosted. Compare sync with the delay on and off.</span></a></li>
 </ul>
+
+<h2>Older versions and test copies</h2>
+<ul>
+  <li><a href="snapshots/webcodecs-version-2026-12-13/site/"><b>WebCodecs player, Dec 13 snapshot</b><span>The version tagged on December 13.</span></a></li>
+  <li><a href="webcodecs/site/baseline/"><b>Media-element player, test copy</b><span>The copy the automated tests run against.</span></a></li>
+  <li><a href="v1.html"><b>First version</b><span>The original prototype, with generated flashes instead of a video.</span></a></li>
+</ul>
+</main>
 </body>
 </html>
